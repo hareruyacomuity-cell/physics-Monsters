@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ドット物理ラボ！〜ハカセと挑む高校物理バトル〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="lab-bg-pattern" aria-hidden="true"></div>
+
+  <!-- オープニング（タイトル画面＋ハカセの会話） -->
+  <div class="opening" id="opening" hidden>
+    <div class="op-title" id="opTitle">
+      <div class="op-stars" aria-hidden="true"></div>
+      <div class="op-title-inner">
+        <div class="op-title-sub">〜 ハカセと挑む高校物理バトル 〜</div>
+        <h1 class="op-title-logo">ドット物理ラボ！</h1>
+        <div class="op-title-parade" id="opTitleParade" aria-hidden="true"></div>
+        <button class="op-start-btn" id="opStartBtn" type="button">▶ クリックしてスタート</button>
+        <div class="op-title-foot">Enter / Space でもOK</div>
+      </div>
+    </div>
+
+    <div class="op-scene" id="opScene" hidden>
+      <button class="op-skip-btn" id="opSkipBtn" type="button">スキップ ▶▶</button>
+      <div class="op-scene-room" aria-hidden="true">
+        <div class="lab-window">
+          <div class="window-sun"></div>
+          <div class="window-cloud c1"></div>
+          <div class="window-cloud c2"></div>
+        </div>
+        <div class="lab-shelf">
+          <div class="shelf-item flask f-cyan"></div>
+          <div class="shelf-item flask f-pink"></div>
+          <div class="shelf-item scope"></div>
+          <div class="shelf-item book"></div>
+        </div>
+      </div>
+      <div class="op-scene-bosses" id="opSceneBosses" aria-hidden="true"></div>
+      <div class="op-doctor" id="opDoctor"></div>
+      <div class="op-dialog">
+        <div class="op-dialog-name">ハカセ</div>
+        <p class="op-dialog-text" id="opDialogText"></p>
+        <div class="op-dialog-next" id="opDialogNext">▼</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 常設ヘッダー -->
+  <header class="topbar">
+    <button class="brand-btn" id="btnHome" type="button" title="ロビーへ戻る">
+      <span class="brand-icon" id="brandIcon"></span>
+      <span class="brand-title">ドット物理ラボ！</span>
+    </button>
+    <div class="topbar-actions">
+      <div class="stat-pill" title="獲得したスター">
+        <span class="pill-emoji">⭐</span>
+        <span id="totalStars">0</span>
+        <span class="pill-sub">/ <span id="maxStars">0</span></span>
+      </div>
+      <div class="stat-pill" title="連続正解ベスト">
+        <span class="pill-emoji">🔥</span>
+        <span id="bestCombo">0</span>
+      </div>
+      <button class="icon-btn" id="btnOpenSandbox" type="button">
+        <span>🔬</span><span class="hide-sm"> 自由ラボ</span>
+      </button>
+      <button class="icon-btn" id="btnSoundToggle" type="button" aria-pressed="true" title="効果音 ON/OFF">
+        <span id="soundIcon">🔊</span><span class="hide-sm"> SE</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- 画面1: ロビー / ステージ選択 -->
+    <section id="viewLobby" class="view active">
+      <!-- ヒーロー＆博士あいさつ -->
+      <div class="lobby-hero pixel-card">
+        <div class="hero-stage">
+          <div class="lab-window" aria-hidden="true">
+            <div class="window-sun"></div>
+            <div class="window-cloud c1"></div>
+            <div class="window-cloud c2"></div>
+          </div>
+          <div class="lab-shelf" aria-hidden="true">
+            <div class="shelf-item flask f-cyan"></div>
+            <div class="shelf-item flask f-pink"></div>
+            <div class="shelf-item scope"></div>
+            <div class="shelf-item book"></div>
+          </div>
+          <div class="hero-content">
+            <div class="hero-doctor-wrap">
+              <div class="doctor-sprite-box lg" id="lobbyDoctorSprite"></div>
+              <div class="doctor-nameplate">ハカセ</div>
+            </div>
+            <div class="hero-speech">
+              <div class="speech-tag">🧪 ラボへようこそ！</div>
+              <h1 class="hero-title">ハカセと挑む！<br>高校物理バトル</h1>
+              <p class="hero-bubble" id="lobbyDoctorMessage">
+                ようこそ「ドット物理ラボ」へ！波・力学・電磁気・熱力学のボスたちが待っておるぞ。
+                <strong>実際にシミュレータで試しながら</strong>、ワシと一緒に攻略じゃ！
+              </p>
+              <div class="hero-quick-actions">
+                <button class="pixel-btn primary" id="btnQuickStart" type="button">▶ 波動（初級）からはじめる</button>
+                <button class="pixel-btn mint" id="btnHeroSandbox" type="button">🔬 自由ラボで遊ぶ</button>
+                <button class="pixel-btn ghost" id="btnReplayOpening" type="button">📜 オープニング</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 単元タブ -->
+      <div class="unit-tabs" role="tablist" aria-label="物理の単元選択">
+        <button class="unit-tab active" data-unit="wave" role="tab" aria-selected="true" type="button">
+          <span class="tab-emoji">🌊</span>
+          <span class="tab-label">波動</span>
+          <span class="tab-badge">メイン</span>
+        </button>
+        <button class="unit-tab" data-unit="mechanics" role="tab" aria-selected="false" type="button">
+          <span class="tab-emoji">⚙️</span>
+          <span class="tab-label">力学</span>
+        </button>
+        <button class="unit-tab" data-unit="em" role="tab" aria-selected="false" type="button">
+          <span class="tab-emoji">⚡</span>
+          <span class="tab-label">電磁気</span>
+        </button>
+        <button class="unit-tab" data-unit="thermo" role="tab" aria-selected="false" type="button">
+          <span class="tab-emoji">🔥</span>
+          <span class="tab-label">熱力学</span>
+        </button>
+      </div>
+
+      <!-- 難易度別ステージ一覧 -->
+      <div class="stage-grid" id="stageGrid"></div>
+
+      <!-- 遊び方miniガイド -->
+      <div class="how-to-strip pixel-card soft">
+        <div class="how-step">
+          <span class="how-num">1</span>
+          <span>難易度とボスを選ぶ</span>
+        </div>
+        <div class="how-step">
+          <span class="how-num">2</span>
+          <span>実験ラボ＆ハカセのヒントで考える</span>
+        </div>
+        <div class="how-step">
+          <span class="how-num">3</span>
+          <span>4択＆操作ミッションで撃破！</span>
+        </div>
+        <div class="how-step">
+          <span class="how-num">4</span>
+          <span>答え合わせアニメでスッキリ理解</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面2: バトル画面 -->
+    <section id="viewBattle" class="view">
+      <!-- バトル上部バー -->
+      <div class="battle-header pixel-card compact">
+        <button class="pixel-btn sm ghost" id="btnBackToLobby" type="button">← ロビーへ</button>
+        <div class="battle-stage-info">
+          <span class="stage-chip" id="battleUnitChip">🌊 波動</span>
+          <span class="stage-chip diff" id="battleDiffChip">初級</span>
+          <span class="battle-q-progress" id="battleProgressText">1 / 6</span>
+        </div>
+        <div class="battle-progress-track">
+          <div class="battle-progress-fill" id="battleProgressFill" style="width: 16%"></div>
+        </div>
+      </div>
+
+      <div class="battle-layout">
+        <!-- 左／上カラム: バトルアリーナ＋常駐ハカセ＋シミュレーション -->
+        <div class="battle-stage-col">
+          <!-- アリーナ -->
+          <div class="arena-card pixel-card">
+            <div class="arena-bg-grid" aria-hidden="true"></div>
+            <div class="arena-fighters">
+              <!-- プレイヤー側 -->
+              <div class="fighter player">
+                <div class="fighter-hud">
+                  <div class="fighter-name">あなた（研究員）</div>
+                  <div class="hearts-row" id="playerHearts"></div>
+                  <div class="combo-badge" id="comboBadge">コンボ x0</div>
+                </div>
+              </div>
+
+              <div class="vs-badge" id="vsBadge">VS</div>
+
+              <!-- ボス側 -->
+              <div class="fighter boss" id="bossContainer">
+                <div class="boss-sprite-wrap">
+                  <div class="boss-sprite-box" id="bossSpriteBox"></div>
+                  <div class="damage-pop" id="damagePop"></div>
+                </div>
+                <div class="fighter-hud boss-hud">
+                  <div class="fighter-name" id="bossName">ボス名</div>
+                  <div class="hp-bar-wrap">
+                    <div class="hp-bar-fill" id="bossHpFill" style="width: 100%"></div>
+                  </div>
+                  <div class="hp-text" id="bossHpText">HP 600 / 600</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 常駐ハカセ・ヒントカード -->
+          <div class="doctor-dock pixel-card" id="doctorDock">
+            <div class="doctor-dock-left">
+              <div class="doctor-sprite-box md" id="battleDoctorSprite"></div>
+              <div class="doctor-mood-tag" id="doctorMoodTag">ハカセ</div>
+            </div>
+            <div class="doctor-dock-right">
+              <div class="doctor-message" id="battleDoctorMessage">
+                さあ、実験スタートじゃ！わからなくなったらヒントボタンを押すのじゃぞ。
+              </div>
+              <div class="hint-buttons">
+                <button class="pixel-btn sm yellow" id="btnHint1" type="button">
+                  💡 ヒント1
+                </button>
+                <button class="pixel-btn sm orange" id="btnHint2" type="button">
+                  🔎 ヒント2（公式）
+                </button>
+                <button class="pixel-btn sm mint" id="btnToggleSim" type="button">
+                  🧪 ラボで試す
+                </button>
+              </div>
+              <div class="hint-box" id="hintBox" hidden></div>
+            </div>
+          </div>
+
+          <!-- インタラクティブ物理シミュレータ -->
+          <div class="sim-card pixel-card" id="simCard">
+            <div class="sim-header">
+              <div class="sim-title-group">
+                <span class="sim-mode-badge" id="simModeBadge">お試し実験</span>
+                <span class="sim-title" id="simTitle">波動シミュレータ</span>
+              </div>
+              <div class="sim-header-btns">
+                <button class="pixel-btn xs ghost" id="btnSimPlayPause" type="button">⏸ 一時停止</button>
+                <button class="pixel-btn xs ghost" id="btnSimReset" type="button">↺ リセット</button>
+              </div>
+            </div>
+            <div class="sim-canvas-wrap">
+              <canvas id="simCanvas" width="600" height="280"></canvas>
+              <div class="sim-mission-overlay" id="simMissionBadge" hidden>🎯 操作ミッション</div>
+            </div>
+            <div class="sim-controls" id="simControls"></div>
+            <div class="sim-readout" id="simReadout"></div>
+          </div>
+        </div>
+
+        <!-- 右／下カラム: 問題＆回答エリア -->
+        <div class="battle-quiz-col">
+          <div class="quiz-card pixel-card">
+            <div class="quiz-meta">
+              <span class="meta-tag type" id="qTypeTag">4択クイズ</span>
+              <span class="meta-tag topic" id="qTopicTag">波の要素</span>
+              <span class="meta-tag trap" id="qTrapTag" hidden>⚠ ひっかけ注意！</span>
+            </div>
+
+            <h2 class="quiz-question" id="qText">問題文がここに入ります。</h2>
+
+            <!-- 4択回答UI -->
+            <div class="choices-list" id="choicesList"></div>
+
+            <!-- 操作ミッション回答UI -->
+            <div class="mission-panel" id="missionPanel" hidden>
+              <div class="mission-goal-box">
+                <div class="mission-goal-label">🎯 ミッション目標</div>
+                <div class="mission-goal-text" id="missionGoalText"></div>
+              </div>
+              <div class="mission-status" id="missionStatus">左のラボのスライダーを動かして合わせよう！</div>
+              <button class="pixel-btn primary full" id="btnSubmitMission" type="button">
+                ✅ この状態で判定する！
+              </button>
+            </div>
+
+            <!-- 解説・答え合わせ実演パネル -->
+            <div class="result-panel" id="resultPanel" hidden>
+              <div class="result-banner" id="resultBanner"></div>
+              <div class="result-explanation" id="resultExplanation"></div>
+              <div class="result-tip" id="resultTip" hidden></div>
+              <div class="result-actions">
+                <button class="pixel-btn mint" id="btnReplayDemo" type="button">🎬 答え合わせ実演を再生</button>
+                <button class="pixel-btn primary" id="btnNextQuestion" type="button">次の問題へ →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面3: ステージリザルト -->
+    <section id="viewResult" class="view">
+      <div class="result-card pixel-card">
+        <div class="result-hero">
+          <div class="doctor-sprite-box lg" id="resultDoctorSprite"></div>
+          <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+          <h2 class="result-title" id="resultTitle">ボス撃破！</h2>
+          <p class="result-subtitle" id="resultSubtitle"></p>
+        </div>
+
+        <div class="result-stats-grid">
+          <div class="rstat">
+            <span class="rstat-label">正解数</span>
+            <span class="rstat-val" id="resCorrect">0 / 0</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-label">スコア</span>
+            <span class="rstat-val" id="resScore">0</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-label">最大コンボ</span>
+            <span class="rstat-val" id="resCombo">0</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-label">ヒント使用</span>
+            <span class="rstat-val" id="resHints">0</span>
+          </div>
+        </div>
+
+        <div class="result-doctor-comment" id="resDoctorComment"></div>
+
+        <div class="result-btn-row">
+          <button class="pixel-btn ghost" id="btnResLobby" type="button">← ステージ一覧へ</button>
+          <button class="pixel-btn yellow" id="btnResRetry" type="button">↺ もういちど挑戦</button>
+          <button class="pixel-btn primary" id="btnResNextStage" type="button">次の難易度へ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面4: 自由ラボ（サンドボックス） -->
+    <section id="viewSandbox" class="view">
+      <div class="sandbox-header pixel-card compact">
+        <button class="pixel-btn sm ghost" id="btnSandboxBack" type="button">← ロビーへ</button>
+        <h2 class="sandbox-title">🔬 自由実験ラボ（触って試せる物理シミュレータ）</h2>
+      </div>
+
+      <div class="sandbox-tabs" id="sandboxTabs"></div>
+
+      <div class="sandbox-layout">
+        <div class="sim-card pixel-card">
+          <div class="sim-header">
+            <div class="sim-title-group">
+              <span class="sim-mode-badge mint">自由実験</span>
+              <span class="sim-title" id="sbTitle">正弦波と媒質の動き</span>
+            </div>
+            <div class="sim-header-btns">
+              <button class="pixel-btn xs ghost" id="btnSbPlayPause" type="button">⏸ 一時停止</button>
+              <button class="pixel-btn xs ghost" id="btnSbReset" type="button">↺ リセット</button>
+            </div>
+          </div>
+          <div class="sim-canvas-wrap">
+            <canvas id="sbCanvas" width="700" height="330"></canvas>
+          </div>
+          <div class="sim-controls" id="sbControls"></div>
+          <div class="sim-readout" id="sbReadout"></div>
+        </div>
+
+        <div class="doctor-dock pixel-card vertical">
+          <div class="doctor-dock-left">
+            <div class="doctor-sprite-box md" id="sbDoctorSprite"></div>
+            <div class="doctor-mood-tag">ハカセの解説</div>
+          </div>
+          <div class="doctor-message" id="sbDoctorMessage">
+            スライダーを自由に動かして、物理の法則を目で確かめてみるのじゃ！
+          </div>
+          <div class="sb-point-box" id="sbPointBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>ドット物理ラボ！ — ブラウザだけで動く高校物理・ドット絵学習ゲーム</span>
+  </footer>
+
+  <script src="sound.js"></script>
+  <script src="sprites.js"></script>
+  <script src="simulators.js"></script>
+  <script src="questions.js"></script>
+  <script src="questions_units.js"></script>
+  <script src="opening.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
